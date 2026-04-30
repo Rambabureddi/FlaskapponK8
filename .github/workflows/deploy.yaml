@@ -16,6 +16,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set image name
+        run: echo "IMAGE_NAME=ghcr.io/$(echo ${{ github.repository_owner }} | tr '[:upper:]' '[:lower:]')/python-k8s-app:latest" >> $GITHUB_ENV
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -31,7 +34,7 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/${{ toLower(github.repository_owner) }}/python-k8s-app:latest
+          tags: ${{ env.IMAGE_NAME }}
 
   deploy:
     needs: build
@@ -56,4 +59,4 @@ jobs:
           KUBECONFIG=kubeconfig kubectl apply -f k8s/service.yaml
           KUBECONFIG=kubeconfig envsubst < k8s/deployment.yaml | kubectl apply -f -
         env:
-          IMAGE_NAME: ghcr.io/${{ toLower(github.repository_owner) }}/python-k8s-app:latest
+          IMAGE_NAME: ${{ env.IMAGE_NAME }}
