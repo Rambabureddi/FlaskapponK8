@@ -37,6 +37,7 @@ jobs:
           tags: ${{ env.IMAGE_NAME }}
 
   deploy:
+    if: ${{ secrets.KUBE_CONFIG_DATA != '' }}
     needs: build
     runs-on: ubuntu-latest
     steps:
